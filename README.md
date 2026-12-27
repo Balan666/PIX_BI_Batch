@@ -5,7 +5,7 @@
 <h1 align="center">PIX BI Batch</h1>
 
 <p align="center">
-  Расширение для Chrome / Yandex / Microsoft Edge (Manifest V3), которое автоматизирует<br>
+  Браузерное расширение для Chrome / Yandex / Microsoft Edge (Manifest V3), которое автоматизирует<br>
   пакетный импорт SQL-таблиц в PIX BI и выгрузку выбранных датасетов.
 </p>
 
