@@ -1,0 +1,20 @@
+{
+  "apiPrefix": "/api/v0",
+  "endpoints": {
+    "listDatasets":        { "method": "POST", "path": "/datasets" },
+    "createDataset":       { "method": "POST", "path": "/dataset" },
+    "getDataset":          { "method": "GET",  "path": "/dataset/{id}" },
+    "getDataSource":       { "method": "GET",  "path": "/datasource/{id}" },
+    "getCron":             { "method": "GET",  "path": "/etl-set-cron?datasetId={id}" },
+    "checkSql":            { "method": "POST", "path": "/etl-set-check-transformations" },
+    "saveDataset":         { "method": "PUT",  "path": "/dataset/{id}" },
+    "modifiableSources":   { "method": "POST", "path": "/dataset/{id}/modifiable-sources" },
+    "backgroundProcesses": { "method": "POST", "path": "/background-processes" }
+  },
+  "defaultPageSize": 100,
+  "pollIntervalMs": 1500,
+  "pollTimeoutMs": 60000,
+  "rateLimitMs": 250,
+  "internalClickHouseDatasourceId": 2,
+  "internalClickHouseSchema": "PixBiDataSets"
+}

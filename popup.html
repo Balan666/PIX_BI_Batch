@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<style>
+  body { font: 13px system-ui; width: 420px; padding: 12px; margin: 0 }
+  #auth { margin-bottom: 8px; padding: 6px 8px; border-radius: 4px; background: #f4f4f4; font-size: 12px; cursor: default; }
+  #drop { border: 2px dashed #bbb; border-radius: 6px; padding: 18px; text-align: center; color: #666; cursor: pointer; transition: .15s; user-select: none; }
+  #drop.over { border-color: #3a7; background: #eefaf2; color: #264 }
+  #drop b { color: #333 }
+  .picker-row { display: flex; gap: 6px; margin-top: 8px }
+  .picker-row button { flex: 1; padding: 6px 10px; font: inherit; cursor: pointer; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; transition: .12s; }
+  .picker-row button:hover { background: #eef6ff; border-color: #7aa7d9 }
+  .picker-row button:active { background: #dceafd }
+  input[type=text], input[type=number] { width: 100%; padding: 6px; margin: 4px 0; box-sizing: border-box; font: inherit; transition: border-color .12s; }
+  input.invalid { border-color: #c00; background: #fff6f6 }
+  label { display: block; margin-top: 6px; font-size: 12px }
+  .req { color: #c00; font-weight: bold; margin-left: 2px }
+  .hint { font-size: 11px; color: #888; display: block; margin-top: 2px }
+  .hint.error { color: #c00 }
+  button.run { padding: 6px 10px; font: inherit; margin-top: 8px }
+  button.run:disabled { opacity: .6; cursor: not-allowed }
+  #log { max-height: 220px; overflow: auto; background: #f6f6f6; padding: 8px; margin-top: 8px; font-size: 11px; white-space: pre-wrap; }
+  .chk { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 12px }
+  .chk input { margin: 0 }
+  hr.div { margin: 12px 0; border: none; border-top: 1px solid #e2e2e2 }
+  #tablesHead { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+  #tablesHead b { font-size: 12px }
+  #loadTables { margin-left: auto; padding: 4px 8px; font: inherit; font-size: 11px; cursor: pointer; border: 1px solid #bbb; border-radius: 4px; background: #fafafa; }
+  #loadTables:hover { background: #eef6ff; border-color: #7aa7d9 }
+  #loadTables:disabled { opacity: .6; cursor: not-allowed }
+  #tablesList { max-height: 190px; overflow: auto; border: 1px solid #ddd; border-radius: 4px; margin-top: 4px; padding: 4px; font-size: 11px; background: #fafafa; }
+  .table-row { display: flex; align-items: center; gap: 6px; padding: 2px 4px; border-radius: 3px; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .table-row:hover { background: #eef6ff }
+  .table-row input { margin: 0 }
+  .table-row .tname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .table-row .tid { color: #999; font-size: 10px }
+  #tablesMeta { display: flex; align-items: center; gap: 6px; margin-top: 4px; font-size: 11px; }
+  #tablesMeta .spacer { flex: 1 }
+  #tablesMeta button { padding: 3px 8px; font: inherit; font-size: 11px; cursor: pointer; border: 1px solid #bbb; border-radius: 3px; background: #fafafa; }
+  #tablesMeta button:hover { background: #eef6ff; border-color: #7aa7d9 }
+  #selHeader1 { display: flex; align-items: center; gap: 6px; font-size: 12px; margin-bottom: 10px; }
+  #selHeader { display: flex; align-items: center; gap: 6px; font-size: 12px }
+  #selHeader #selCount { color: #080; font-weight: bold }
+  #selHeader #refreshSel:hover { background: #eef6ff; border-color: #7aa7d9 }
+  .table-row { display: flex; gap: 6px; padding: 2px 4px }
+  .table-row .tname { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+  .table-row .tid { color: #999; font-size: 10px }
+</style>
+</head>
+<body>
+  <div id="auth" title="Статус авторизации на активной вкладке PIX BI">Проверка сессии…</div>
+
+  <div id="selHeader1">
+      <b>Загрузка наборов данных</b>
+    </div>
+
+  <div id="drop" title="Перетащите папку или .sql-файлы сюда для импорта.">
+    <b>Перетащите сюда папку</b><br>
+    <span style="font-size:11px">или файлы .sql</span>
+  </div>
+
+  <div class="picker-row">
+    <button id="pickFiles" type="button">📄 Выбрать файлы</button>
+  </div>
+
+  <input id="folderInput" type="file" webkitdirectory multiple style="display:none">
+  <input id="filesInput"  type="file" accept=".sql" multiple style="display:none">
+
+  <div id="files" style="margin-top:6px;font-size:12px;color:#555"></div>
+
+  <label for="conn" title="Числовой ID подключения в PIX BI, откуда нужно забирать данные">
+    ID подключения<span class="req">*</span>
+    <input id="conn" type="number" min="1" step="1" placeholder="например, 150">
+  </label>
+
+  <label for="desc"> Дополнительное описание таблиц
+    <input id="desc" type="text" placeholder="my super tables">
+  </label>
+
+  <div class="chk">
+    <input id="overwrite" type="checkbox">
+    <label for="overwrite" style="margin:0">перезаписывать дубли</label>
+  </div>
+  <div class="chk">
+    <input id="start" type="checkbox" checked>
+    <label for="start" style="margin:0">запускать ETL после сохранения</label>
+  </div>
+
+  <button id="run" class="run" disabled>Запустить импорт</button>
+  <span id="progress" style="margin-left:8px;font-size:12px;color:#666"></span>
+
+  <div id="log"></div>
+
+  <hr class="div">
+
+  <div id="selPanel">
+    <div id="selHeader">
+      <b>Выбрано на странице PIX BI:</b>
+      <span id="selCount">…</span>
+    </div>
+
+    <div id="selList"
+         style="max-height:130px;overflow:auto;border:1px solid #ddd;border-radius:4px;
+                padding:4px;margin-top:4px;font-size:11px;background:#fafafa">
+      Откройте вкладку PIX BI → «Данные» и отметьте галочками датасеты.
+    </div>
+
+    <div class="picker-row">
+      <button id="downloadSql" type="button" disabled
+              title="Скачивает SQL каждого выбранного датасета">
+        ⬇ SQL выбранных
+      </button>
+      <button id="downloadExcel" type="button" disabled
+              title="Скачивает Excel с данными каждого выбранного датасета">
+        ⬇ Excel выбранных
+      </button>
+      <button id="downloadSchedule" type="button" disabled
+              title="Скачивает Excel с настройками расписания (ETL) для выбранных датасетов">
+        ⬇ Расписание
+      </button>
+    </div>
+
+    <div id="tablesLog"
+         style="max-height:180px;overflow:auto;background:#f6f6f6;
+                padding:8px;margin-top:8px;font-size:11px;white-space:pre-wrap"></div>
+    </div>
+
+    <div style="display:flex; justify-content:flex-end; margin-top:8px;">
+      <button id="clearLogBtn" type="button" style="padding:2px 6px; font-size:10px; cursor:pointer; background:#fafafa; border:1px solid #ccc; border-radius:3px;">Очистить лог</button>
+    </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
