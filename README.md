@@ -5,7 +5,7 @@
 <h1 align="center">PIX BI Batch</h1>
 
 <p align="center">
-  Расширение для Chrome / Microsoft Edge (Manifest V3), которое автоматизирует<br>
+  Расширение для Chrome / Yandex / Microsoft Edge (Manifest V3), которое автоматизирует<br>
   пакетный импорт SQL-таблиц в PIX BI и выгрузку выбранных датасетов.
 </p>
 
@@ -52,6 +52,7 @@
 2. Откройте браузер и перейдите на страницу расширений:
    - Chrome: `chrome://extensions/`
    - Edge: `edge://extensions/`
+   - Yandex: `browser://extensions/`
 3. Включите **«Режим разработчика»** (Developer mode) — переключатель
    в правом верхнем углу.
 4. Нажмите **«Загрузить распакованное расширение»** (Load unpacked)
@@ -93,11 +94,6 @@
 
 ## Требования
 
-- Chrome 109+ или Microsoft Edge 109+ (Manifest V3, offscreen API).
+- Chrome 109+, Yandex или Microsoft Edge 109+ (Manifest V3, offscreen API).
 - Открытая и авторизованная вкладка PIX BI — все запросы идут
   от её имени, с её origin и токеном.
-
-## Безопасность
-
-Не коммитьте в репозиторий файлы с токенами и перехваченным трафиком
-(`*.har`, черновые `*.txt`, `.idea/`, `venv/`) — см. `.gitignore`.
